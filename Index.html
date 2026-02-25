@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indberetning – Hallen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f4f1ec;
+      --card: #ffffff;
+      --accent: #1a4f3a;
+      --accent-light: #e8f0eb;
+      --accent-hover: #143d2d;
+      --text: #1c1c1c;
+      --muted: #6b7280;
+      --border: #d8d3cb;
+      --error: #c0392b;
+      --radius: 14px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+      color: var(--text);
+    }
+
+    /* Subtle background pattern */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle at 20% 20%, rgba(26,79,58,0.06) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(26,79,58,0.04) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      animation: fadeDown 0.5s ease both;
+    }
+
+    .logo-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      background: var(--accent);
+      border-radius: 16px;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 4px 20px rgba(26,79,58,0.25);
+    }
+
+    .logo-mark svg {
+      width: 32px;
+      height: 32px;
+      fill: white;
+    }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem;
+      color: var(--accent);
+      line-height: 1.15;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06), 0 12px 40px rgba(0,0,0,0.08);
+      animation: fadeUp 0.5s ease 0.1s both;
+    }
+
+    .form-group {
+      margin-bottom: 1.4rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    label span.req {
+      color: var(--accent);
+      margin-left: 2px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fafaf9;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      outline: none;
+      appearance: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="tel"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(26,79,58,0.1);
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.8rem center;
+      padding-right: 2.5rem;
+      cursor: pointer;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.6;
+    }
+
+    /* Category chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip-input {
+      display: none;
+    }
+
+    .chip-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      background: #fafaf9;
+      user-select: none;
+    }
+
+    .chip-label:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .chip-input:checked + .chip-label {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .chip-label .icon { font-size: 1rem; }
+
+    /* Priority indicator */
+    .priority-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .prio-input { display: none; }
+
+    .prio-label {
+      flex: 1;
+      text-align: center;
+      padding: 0.55rem 0.5rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      background: #fafaf9;
+    }
+
+    .prio-input:checked + .prio-label.low   { background: #e8f5e9; border-color: #4caf50; color: #2e7d32; }
+    .prio-input:checked + .prio-label.medium{ background: #fff8e1; border-color: #ffc107; color: #b07d00; }
+    .prio-input:checked + .prio-label.high  { background: #fdecea; border-color: #e53935; color: #b71c1c; }
+
+    .prio-label:hover { opacity: 0.8; }
+
+    /* Location field row */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%;
+      padding: 1rem;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 14px rgba(26,79,58,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn-submit:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 6px 20px rgba(26,79,58,0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:active { transform: translateY(0); }
+
+    .btn-submit svg {
+      width: 20px; height: 20px;
+      stroke: white;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.6rem 0;
+    }
+
+    /* Optional section label */
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    /* Success screen */
+    #success {
+      display: none;
+      text-align: center;
+      padding: 3rem 2rem;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    #success .check {
+      width: 70px; height: 70px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+
+    #success .check svg {
+      width: 34px; height: 34px;
+      stroke: white;
+      stroke-width: 2.5;
+      fill: none;
+    }
+
+    #success h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.7rem;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    #success p { color: var(--muted); line-height: 1.7; }
+
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      animation: fadeUp 0.5s ease 0.2s both;
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 420px) {
+      .two-col { grid-template-columns: 1fr; }
+      .card { padding: 1.5rem; }
+      header h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <header>
+    <div class="logo-mark">
+      <!-- Simple building/hall icon -->
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/>
+      </svg>
+    </div>
+    <h1>Indberetning til skolen</h1>
+    <p>Oplever du et problem i hallen? <br>Udfyld formularen, så videresendes den til skolen.</p>
+  </header>
+
+  <div class="card">
+    <div id="form-wrapper">
+      <form id="report-form" action="https://formspree.io/f/xlgwavjd" method="POST">
+
+        <!-- Skjult felt så Formspree ved hvad det er -->
+        <input type="hidden" name="_subject" value="Ny indberetning fra hallen">
+        <input type="hidden" name="_language" value="da">
+
+        <!-- Kategori -->
+        <div class="form-group">
+          <label>Kategori <span class="req">*</span></label>
+          <div class="chips">
+            <input class="chip-input" type="radio" name="kategori" id="cat-rengoring" value="Manglende rengøring" required>
+            <label class="chip-label" for="cat-rengoring"><span class="icon">🧹</span> Rengøring</label>
+
+            <input class="chip-input" type="radio" name="kategori" id="cat-dor" value="Låst dør">
+            <label class="chip-label" for="cat-dor"><span class="icon">🔒</span> Låst dør</label>
+
+            <input class="chip-input" type="radio" name="kategori" id="cat-temp" value="Temperatur">
+            <label class="chip-label" for="cat-temp"><span class="icon">🌡️</span> Temperatur</label>
+
+            <input class="chip-input" type="radio" name="kategori" id="cat-vand" value="Defekt vandhane">
+            <label class="chip-label" for="cat-vand"><span class="icon">🚿</span> Vandhane</label>
+
+            <input class="chip-input" type="radio" name="kategori" id="cat-chip" value="Chipsystem driller">
+            <label class="chip-label" for="cat-chip"><span class="icon">💳</span> Chipsystem</label>
+
+            <input class="chip-input" type="radio" name="kategori" id="cat-lys" value="Lys driller">
+            <label class="chip-label" for="cat-lys"><span class="icon">💡</span> Lys</label>
+
+            <input class="chip-input" type="radio" name="kategori" id="cat-andet" value="Andet">
+            <label class="chip-label" for="cat-andet"><span class="icon">📋</span> Andet</label>
+          </div>
+        </div>
+
+        <!-- Lokation -->
+        <div class="form-group">
+          <div class="two-col">
+            <div>
+              <label for="lokation">Placering</label>
+              <select id="lokation" name="placering">
+                <option value="">Vælg sted…</option>
+                <option>Selve hallen</option>
+                <option>Omklædningsrum (herrer)</option>
+                <option>Omklædningsrum (damer)</option>
+                <option>Toiletter</option>
+                <option>Gang / indgang</option>
+                <option>Andet / ved ikke</option>
+              </select>
+            </div>
+            <div>
+              <label for="dato">Dato/tidspunkt</label>
+              <input type="text" id="dato" name="dato" placeholder="F.eks. i dag kl. 18">
+            </div>
+          </div>
+        </div>
+
+        <!-- Beskrivelse -->
+        <div class="form-group">
+          <label for="beskrivelse">Beskrivelse <span class="req">*</span></label>
+          <textarea id="beskrivelse" name="beskrivelse" placeholder="Beskriv problemet kort og præcist…" required></textarea>
+        </div>
+
+        <!-- Prioritet -->
+        <div class="form-group">
+          <label>Prioritet</label>
+          <div class="priority-row">
+            <input class="prio-input" type="radio" name="prioritet" id="prio-low" value="Lav" checked>
+            <label class="prio-label low" for="prio-low">🟢 Lav</label>
+
+            <input class="prio-input" type="radio" name="prioritet" id="prio-med" value="Mellem">
+            <label class="prio-label medium" for="prio-med">🟡 Mellem</label>
+
+            <input class="prio-input" type="radio" name="prioritet" id="prio-high" value="Høj">
+            <label class="prio-label high" for="prio-high">🔴 Høj</label>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Kontakt (valgfrit) -->
+        <div class="section-label">Kontaktoplysninger</div>
+
+        <div class="form-group">
+          <div class="two-col">
+            <div>
+              <label for="navn">Navn <span class="req">*</span></label>
+              <input type="text" id="navn" name="navn" placeholder="Dit navn" required>
+            </div>
+            <div>
+              <label for="telefon">Telefonnummer <span class="req">*</span></label>
+              <input type="tel" id="telefon" name="telefon" placeholder="12 34 56 78" required>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">
+          <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/></svg>
+          Send indberetning
+        </button>
+
+      </form>
+    </div>
+
+    <!-- Success state -->
+    <div id="success">
+      <div class="check">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2>Tak for din indberetning!</h2>
+      <p>Din besked er sendt til skolen.<br>De vil følge op hurtigst muligt.</p>
+    </div>
+  </div>
+
+  <footer>
+    En service fra <strong>HF-IF.dk</strong> i samarbejde med skolen.
+  </footer>
+
+</div>
+
+<script>
+  const form = document.getElementById('report-form');
+  const formWrapper = document.getElementById('form-wrapper');
+  const success = document.getElementById('success');
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const btn = form.querySelector('.btn-submit');
+    btn.textContent = 'Sender…';
+    btn.disabled = true;
+
+    const data = new FormData(form);
+
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (res.ok) {
+        formWrapper.style.display = 'none';
+        success.style.display = 'block';
+      } else {
+        alert('Der opstod en fejl. Prøv venligst igen.');
+        btn.textContent = 'Send indberetning';
+        btn.disabled = false;
+      }
+    } catch {
+      alert('Netværksfejl. Tjek din forbindelse og prøv igen.');
+      btn.textContent = 'Send indberetning';
+      btn.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>
